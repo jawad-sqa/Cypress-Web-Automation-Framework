@@ -1,0 +1,26 @@
+{
+  "name": "cypress-web-automation-framework",
+  "version": "1.0.0",
+  "description": "A Page Object Model Cypress (JavaScript) web automation framework with tagged suites, custom commands, action/assertion dispatchers, Mochawesome HTML reporting and CI/CD (GitHub Actions + Azure DevOps).",
+  "keywords": ["cypress", "automation", "pom", "javascript", "e2e", "ci-cd"],
+  "license": "ISC",
+  "scripts": {
+    "clear": "node ./scripts/clearDirectory.mjs",
+    "cy:open": "cypress open",
+    "pretest": "npm run clear",
+    "test": "cypress run",
+    "test:headed": "cypress run --headed",
+    "smoke": "npm run clear && cypress run --env grep=@smoke",
+    "regression": "npm run clear && cypress run --env grep=@regression",
+    "report:merge": "mochawesome-merge cypress/reports/*.json > cypress/reports/output.json",
+    "report:generate": "marge cypress/reports/output.json --reportDir cypress/reports/html --inline",
+    "report": "npm run report:merge && npm run report:generate"
+  },
+  "devDependencies": {
+    "@cypress/grep": "^4.1.0",
+    "cypress": "^13.15.0",
+    "mochawesome": "^7.1.3",
+    "mochawesome-merge": "^4.3.0",
+    "mochawesome-report-generator": "^6.2.0"
+  }
+}

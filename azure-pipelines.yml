@@ -1,0 +1,63 @@
+# Azure DevOps pipeline for the Cypress POM framework.
+# Lets you pick the environment and which suite to run, runs the tests on a
+# Microsoft-hosted agent, and publishes the HTML report + screenshots.
+
+parameters:
+  - name: EnvName
+    displayName: Environment Name
+    type: string
+    default: qa
+    values:
+      - qa
+      - prod
+  - name: SUITE
+    displayName: Suite to run
+    type: string
+    default: test
+    values:
+      - test        # full suite
+      - smoke       # @smoke only
+      - regression  # @regression only
+
+variables:
+  EnvName: ${{ parameters.EnvName }}
+
+schedules:
+  - cron: "0 5 * * MON,THU"
+    displayName: Scheduled run (Mon & Thu, 05:00 UTC)
+    branches:
+      include:
+        - main
+        - develop
+    always: true
+
+stages:
+  - stage: Test
+    displayName: Cypress Tests
+    jobs:
+      - job: run_tests
+        displayName: Run suite
+        timeoutInMinutes: 60
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UseNode@1
+            displayName: "Use Node 18"
+            inputs:
+              version: "18.x"
+          - script: npm ci
+            displayName: "Install dependencies"
+          - script: npm run ${{ parameters.SUITE }}
+            displayName: "Run Cypress tests"
+            env:
+              CI: 'true'
+              EnvName: $(EnvName)
+          - script: npm run report
+            displayName: "Generate HTML report"
+            condition: always()
+          - publish: '$(System.DefaultWorkingDirectory)/cypress/reports/html'
+            artifact: cypress-report
+            condition: always()
+          - publish: '$(System.DefaultWorkingDirectory)/cypress/screenshots'
+            artifact: cypress-screenshots
+            condition: failed()
